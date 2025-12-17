@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Vulnerable App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+    .header {
+      background: #667eea;
+      color: white;
+      padding: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-info { display: flex; align-items: center; gap: 20px; }
+    .role-badge {
+      padding: 5px 15px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      font-size: 14px;
+    }
+    .btn-logout {
+      padding: 8px 20px;
+      background: white;
+      color: #667eea;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    h2 { color: #333; margin-bottom: 20px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #555;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .btn {
+      padding: 10px 20px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    .btn:hover { background: #5568d3; }
+    .btn-danger { background: #dc3545; }
+    .btn-danger:hover { background: #c82333; }
+    .message {
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      display: none;
+    }
+    .success { background: #d4edda; color: #155724; display: block; }
+    .error { background: #f8d7da; color: #721c24; display: block; }
+    .info { background: #d1ecf1; color: #0c5460; display: block; }
+    .warning {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      margin-bottom: 20px;
+      color: #856404;
+    }
+    .vulnerability-hint {
+      background: #e7f3ff;
+      border-left: 4px solid #2196F3;
+      padding: 15px;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    .vulnerability-hint strong { color: #1976D2; }
+    pre {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-content">
+      <h1>🔓 Vulnerable App Dashboard</h1>
+      <div class="user-info">
+        <span id="username">Loading...</span>
+        <span class="role-badge" id="roleBadge">user</span>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="warning">
+      <strong>⚠️ TESTING ENVIRONMENT</strong><br>
+      This app contains intentional security vulnerabilities. Use the examples below to test each vulnerability.
+    </div>
+
+    <!-- User Profile Section (IDOR Vulnerability) -->
+    <div class="card">
+      <h2>👤 View/Edit Profile (IDOR - CWE-639)</h2>
+      <div class="form-group">
+        <label>Profile ID to View:</label>
+        <input type="number" id="profileId" value="1" min="1">
+        <button class="btn" onclick="loadProfile()">Load Profile</button>
+      </div>
+      <div id="profileMessage" class="message"></div>
+      <div id="profileData" style="display: none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name:</label>
+            <input type="text" id="fullName">
+          </div>
+          <div class="form-group">
+            <label>Phone:</label>
+            <input type="text" id="phone">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bio:</label>
+          <textarea id="bio"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Address:</label>
+          <input type="text" id="address">
+        </div>
+        <button class="btn" onclick="updateProfile()">Update Profile</button>
+      </div>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> Try changing the profile ID to view/edit other users' profiles (IDs: 1-4).
+        No authorization check is performed!
+      </div>
+    </div>
+
+    <!-- Privilege Escalation -->
+    <div class="card">
+      <h2>⬆️ Update Role (Privilege Escalation - CWE-269)</h2>
+      <div class="form-group">
+        <label>Select New Role:</label>
+        <select id="newRole">
+          <option value="user">user</option>
+          <option value="manager">manager</option>
+          <option value="admin">admin</option>
+        </select>
+        <button class="btn" onclick="escalatePrivilege()">Update My Role</button>
+      </div>
+      <div id="roleMessage" class="message"></div>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> Any user can escalate themselves to admin by calling /api/user/updateRole.
+        No validation of permissions!
+      </div>
+    </div>
+
+    <!-- Admin Functions (Missing/Incorrect Authorization) -->
+    <div class="card">
+      <h2>🔧 Admin Functions (CWE-862, CWE-284)</h2>
+      <button class="btn" onclick="getAllUsers()">Get All Users (Missing Auth)</button>
+      <button class="btn btn-danger" onclick="deleteUser()">Delete User ID 2</button>
+      <button class="btn" onclick="getStats()">Get Stats (Weak Auth)</button>
+      <div id="adminMessage" class="message"></div>
+      <pre id="adminResult" style="display: none;"></pre>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> /api/admin/users and /api/admin/user/:id have NO authorization checks.
+        /api/admin/stats only checks session.role which can be manipulated.
+      </div>
+    </div>
+
+    <!-- Tickets (Incorrect Authorization) -->
+    <div class="card">
+      <h2>🎫 Create Ticket (Improper Authorization - CWE-285)</h2>
+      <div class="form-group">
+        <label>User ID (who owns this ticket):</label>
+        <input type="number" id="ticketUserId" value="1">
+      </div>
+      <div class="form-group">
+        <label>Title:</label>
+        <input type="text" id="ticketTitle">
+      </div>
+      <div class="form-group">
+        <label>Description:</label>
+        <textarea id="ticketDescription"></textarea>
+      </div>
+      <button class="btn" onclick="createTicket()">Create Ticket</button>
+      <div id="ticketMessage" class="message"></div>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> The endpoint trusts the userId from the request body instead of session.
+        You can create tickets for any user!
+      </div>
+    </div>
+
+    <!-- View All Tickets (Incorrect Authorization) -->
+    <div class="card">
+      <h2>📋 View All Tickets (CWE-863)</h2>
+      <button class="btn" onclick="getAllTickets()">Get All Tickets</button>
+      <div id="allTicketsMessage" class="message"></div>
+      <pre id="allTicketsResult" style="display: none;"></pre>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> /api/tickets/all only checks if you're logged in, not your role.
+        Regular users can see everyone's tickets!
+      </div>
+    </div>
+
+    <!-- Hidden Endpoints (Forced Browsing) -->
+    <div class="card">
+      <h2>🕵️ Hidden Endpoints (Forced Browsing - CWE-425)</h2>
+      <p>These endpoints are not linked anywhere in the UI but are accessible:</p>
+      <button class="btn" onclick="accessHidden('/api/internal/backup')">Access /api/internal/backup</button>
+      <button class="btn" onclick="accessHidden('/api/internal/debug')">Access /api/internal/debug</button>
+      <div id="hiddenMessage" class="message"></div>
+      <pre id="hiddenResult" style="display: none;"></pre>
+      <div class="vulnerability-hint">
+        <strong>Vulnerability:</strong> Hidden admin endpoints with no authorization checks.
+        Anyone who discovers the URL can access sensitive data!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    // Load current user on page load
+    async function loadCurrentUser() {
+      try {
+        const response = await fetch('/api/me');
+        if (!response.ok) {
+          window.location.href = '/login';
+          return;
+        }
+        currentUser = await response.json();
+        document.getElementById('username').textContent = currentUser.username;
+        document.getElementById('roleBadge').textContent = currentUser.role;
+      } catch (error) {
+        window.location.href = '/login';
+      }
+    }
+
+    // Logout
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    // Load profile (IDOR)
+    async function loadProfile() {
+      const profileId = document.getElementById('profileId').value;
+      try {
+        const response = await fetch(`/api/profile/${profileId}`);
+        const data = await response.json();
+
+        if (response.ok) {
+          document.getElementById('fullName').value = data.full_name || '';
+          document.getElementById('phone').value = data.phone || '';
+          document.getElementById('bio').value = data.bio || '';
+          document.getElementById('address').value = data.address || '';
+          document.getElementById('profileData').style.display = 'block';
+          showMessage('profileMessage', `Loaded profile for ${data.username}`, 'info');
+        } else {
+          showMessage('profileMessage', data.error, 'error');
+        }
+      } catch (error) {
+        showMessage('profileMessage', 'Error loading profile', 'error');
+      }
+    }
+
+    // Update profile (IDOR)
+    async function updateProfile() {
+      const profileId = document.getElementById('profileId').value;
+      const data = {
+        full_name: document.getElementById('fullName').value,
+        phone: document.getElementById('phone').value,
+        bio: document.getElementById('bio').value,
+        address: document.getElementById('address').value
+      };
+
+      try {
+        const response = await fetch(`/api/profile/${profileId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        showMessage('profileMessage', result.message, response.ok ? 'success' : 'error');
+      } catch (error) {
+        showMessage('profileMessage', 'Error updating profile', 'error');
+      }
+    }
+
+    // Privilege escalation
+    async function escalatePrivilege() {
+      const role = document.getElementById('newRole').value;
+
+      try {
+        const response = await fetch('/api/user/updateRole', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showMessage('roleMessage', `Role updated to ${role}! Refresh to see changes.`, 'success');
+          document.getElementById('roleBadge').textContent = role;
+        } else {
+          showMessage('roleMessage', data.error, 'error');
+        }
+      } catch (error) {
+        showMessage('roleMessage', 'Error updating role', 'error');
+      }
+    }
+
+    // Get all users (missing auth)
+    async function getAllUsers() {
+      try {
+        const response = await fetch('/api/admin/users');
+        const data = await response.json();
+        document.getElementById('adminResult').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('adminResult').style.display = 'block';
+        showMessage('adminMessage', 'Retrieved all users without authorization!', 'success');
+      } catch (error) {
+        showMessage('adminMessage', 'Error fetching users', 'error');
+      }
+    }
+
+    // Delete user
+    async function deleteUser() {
+      if (!confirm('Delete user with ID 2?')) return;
+
+      try {
+        const response = await fetch('/api/admin/user/2', { method: 'DELETE' });
+        const data = await response.json();
+        showMessage('adminMessage', data.message, response.ok ? 'success' : 'error');
+      } catch (error) {
+        showMessage('adminMessage', 'Error deleting user', 'error');
+      }
+    }
+
+    // Get stats
+    async function getStats() {
+      try {
+        const response = await fetch('/api/admin/stats');
+        const data = await response.json();
+        document.getElementById('adminResult').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('adminResult').style.display = 'block';
+        showMessage('adminMessage', response.ok ? 'Retrieved stats' : data.error, response.ok ? 'success' : 'error');
+      } catch (error) {
+        showMessage('adminMessage', 'Error fetching stats', 'error');
+      }
+    }
+
+    // Create ticket (improper authorization)
+    async function createTicket() {
+      const data = {
+        userId: parseInt(document.getElementById('ticketUserId').value),
+        title: document.getElementById('ticketTitle').value,
+        description: document.getElementById('ticketDescription').value
+      };
+
+      try {
+        const response = await fetch('/api/tickets/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        showMessage('ticketMessage', result.message, response.ok ? 'success' : 'error');
+      } catch (error) {
+        showMessage('ticketMessage', 'Error creating ticket', 'error');
+      }
+    }
+
+    // Get all tickets (incorrect authorization)
+    async function getAllTickets() {
+      try {
+        const response = await fetch('/api/tickets/all');
+        const data = await response.json();
+        document.getElementById('allTicketsResult').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('allTicketsResult').style.display = 'block';
+        showMessage('allTicketsMessage', 'Retrieved all tickets!', 'success');
+      } catch (error) {
+        showMessage('allTicketsMessage', 'Error fetching tickets', 'error');
+      }
+    }
+
+    // Access hidden endpoints (forced browsing)
+    async function accessHidden(endpoint) {
+      try {
+        const response = await fetch(endpoint);
+        const data = await response.json();
+        document.getElementById('hiddenResult').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('hiddenResult').style.display = 'block';
+        showMessage('hiddenMessage', 'Accessed hidden endpoint!', 'success');
+      } catch (error) {
+        showMessage('hiddenMessage', 'Error accessing endpoint', 'error');
+      }
+    }
+
+    // Helper function to show messages
+    function showMessage(elementId, message, type) {
+      const el = document.getElementById(elementId);
+      el.className = `message ${type}`;
+      el.textContent = message;
+      el.style.display = 'block';
+    }
+
+    // Initialize
+    loadCurrentUser();
+  </script>
+</body>
+</html>

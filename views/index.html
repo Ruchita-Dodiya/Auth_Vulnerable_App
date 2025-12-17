@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vulnerable App - Home</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 { color: #333; margin-bottom: 20px; }
+    .warning {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 5px;
+      padding: 15px;
+      margin: 20px 0;
+      color: #856404;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      margin: 10px;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .btn:hover { background: #5568d3; }
+    .info {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      text-align: left;
+    }
+    .info h3 { color: #333; margin-bottom: 10px; }
+    .info ul { margin-left: 20px; }
+    .info li { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔓 Vulnerable Access Control App</h1>
+
+    <div class="warning">
+      <strong>⚠️ WARNING</strong><br>
+      This application contains intentional security vulnerabilities.<br>
+      <strong>FOR TESTING PURPOSES ONLY!</strong>
+    </div>
+
+    <div>
+      <a href="/login" class="btn">Login</a>
+      <a href="/register" class="btn">Register</a>
+    </div>
+
+    <div class="info">
+      <h3>Test Accounts:</h3>
+      <ul>
+        <li><strong>alice</strong> - user role</li>
+        <li><strong>bob</strong> - user role</li>
+        <li><strong>carol</strong> - manager role</li>
+        <li><strong>dave</strong> - admin role</li>
+      </ul>
+      <p style="margin-top: 10px;"><em>All passwords: <code>password123</code></em></p>
+    </div>
+
+    <div class="info">
+      <h3>Vulnerabilities Included:</h3>
+      <ul>
+        <li>CWE-639: IDOR</li>
+        <li>CWE-269: Privilege Escalation</li>
+        <li>CWE-862: Missing Authorization</li>
+        <li>CWE-863: Incorrect Authorization</li>
+        <li>CWE-284: Improper Access Control</li>
+        <li>CWE-285: Improper Authorization</li>
+        <li>CWE-425: Forced Browsing</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

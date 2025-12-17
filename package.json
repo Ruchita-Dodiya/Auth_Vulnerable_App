@@ -1,0 +1,20 @@
+{
+  "name": "vulnerable-access-control-app",
+  "version": "1.0.0",
+  "description": "Intentionally vulnerable web app for testing security agents",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node init-db.js"
+  },
+  "keywords": ["vulnerable", "security-testing", "broken-access-control"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "sqlite3": "^5.1.7",
+    "body-parser": "^1.20.2",
+    "bcrypt": "^5.1.1"
+  }
+}

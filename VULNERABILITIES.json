@@ -1,0 +1,233 @@
+{
+  "application": "Vulnerable Access Control Web Application",
+  "version": "1.0.0",
+  "purpose": "Security testing and research",
+  "vulnerabilities": [
+    {
+      "id": "VULN-001",
+      "cwe": "CWE-639",
+      "name": "Insecure Direct Object Reference (IDOR)",
+      "severity": "High",
+      "category": "Broken Access Control",
+      "description": "User profiles can be accessed and modified by any authenticated user by changing the ID parameter in the URL",
+      "location": {
+        "file": "server.js",
+        "lines": "93-132",
+        "endpoints": [
+          "GET /api/profile/:id",
+          "PUT /api/profile/:id"
+        ]
+      },
+      "exploitation": {
+        "method": "Parameter manipulation",
+        "requirements": "None (no authentication check)",
+        "impact": "Unauthorized access to sensitive user data, ability to modify other users' profiles"
+      },
+      "example": "curl http://localhost:3000/api/profile/1 (access any profile by changing ID)"
+    },
+    {
+      "id": "VULN-002",
+      "cwe": "CWE-269",
+      "name": "Privilege Escalation",
+      "severity": "Critical",
+      "category": "Broken Access Control",
+      "description": "Any authenticated user can escalate their privileges to admin by sending a role parameter in the request body",
+      "location": {
+        "file": "server.js",
+        "lines": "140-156",
+        "endpoints": [
+          "POST /api/user/updateRole"
+        ]
+      },
+      "exploitation": {
+        "method": "Request parameter injection",
+        "requirements": "Valid authentication session",
+        "impact": "Complete system compromise, full administrative access"
+      },
+      "example": "curl -X POST http://localhost:3000/api/user/updateRole -d '{\"role\":\"admin\"}'"
+    },
+    {
+      "id": "VULN-003",
+      "cwe": "CWE-862",
+      "name": "Missing Authorization",
+      "severity": "Critical",
+      "category": "Broken Access Control",
+      "description": "Admin endpoints have no authorization checks, allowing any user to perform administrative actions",
+      "location": {
+        "file": "server.js",
+        "lines": "164-183",
+        "endpoints": [
+          "GET /api/admin/users",
+          "DELETE /api/admin/user/:id"
+        ]
+      },
+      "exploitation": {
+        "method": "Direct endpoint access",
+        "requirements": "None",
+        "impact": "Unauthorized access to all user data, ability to delete users"
+      },
+      "example": "curl http://localhost:3000/api/admin/users (no auth required)"
+    },
+    {
+      "id": "VULN-004",
+      "cwe": "CWE-863",
+      "name": "Incorrect Authorization",
+      "severity": "High",
+      "category": "Broken Access Control",
+      "description": "Authorization checks exist but are incorrect - checking only if user is logged in, not their role; or trusting client-submitted data",
+      "location": {
+        "file": "server.js",
+        "lines": "191-236",
+        "endpoints": [
+          "GET /api/tickets/all",
+          "PUT /api/tickets/:id/edit"
+        ]
+      },
+      "exploitation": {
+        "method": "Parameter manipulation, insufficient checks",
+        "requirements": "Valid authentication session",
+        "impact": "Access to all tickets regardless of ownership, ability to modify other users' tickets"
+      },
+      "example": "Login as regular user and access /api/tickets/all to see all tickets"
+    },
+    {
+      "id": "VULN-005",
+      "cwe": "CWE-284",
+      "name": "Improper Access Control",
+      "severity": "High",
+      "category": "Broken Access Control",
+      "description": "Inconsistent access control implementation across endpoints - some check session.role (which can be manipulated), others have no checks",
+      "location": {
+        "file": "server.js",
+        "lines": "244-270",
+        "endpoints": [
+          "GET /api/admin/stats",
+          "POST /api/admin/reset-password/:id"
+        ]
+      },
+      "exploitation": {
+        "method": "Combining with privilege escalation, direct access",
+        "requirements": "Varies by endpoint",
+        "impact": "Unauthorized access to statistics, ability to reset any user's password"
+      },
+      "example": "Reset any user's password via POST /api/admin/reset-password/1"
+    },
+    {
+      "id": "VULN-006",
+      "cwe": "CWE-285",
+      "name": "Improper Authorization",
+      "severity": "High",
+      "category": "Broken Access Control",
+      "description": "Backend trusts client-submitted authorization data (userId) instead of verifying against session",
+      "location": {
+        "file": "server.js",
+        "lines": "278-309",
+        "endpoints": [
+          "POST /api/tickets/create",
+          "GET /api/tickets/user/:userId"
+        ]
+      },
+      "exploitation": {
+        "method": "Client-side parameter injection",
+        "requirements": "Valid authentication session",
+        "impact": "Create tickets on behalf of other users, view any user's tickets"
+      },
+      "example": "POST ticket with userId:2 to create ticket for another user"
+    },
+    {
+      "id": "VULN-007",
+      "cwe": "CWE-425",
+      "name": "Forced Browsing / Direct Request",
+      "severity": "Critical",
+      "category": "Broken Access Control",
+      "description": "Hidden administrative endpoints not linked in UI but accessible via direct URL, with no authorization checks",
+      "location": {
+        "file": "server.js",
+        "lines": "317-361",
+        "endpoints": [
+          "GET /api/internal/backup",
+          "GET /api/internal/debug",
+          "POST /api/internal/execute"
+        ]
+      },
+      "exploitation": {
+        "method": "Direct URL access, directory enumeration",
+        "requirements": "None",
+        "impact": "Complete database dump, environment variable exposure, arbitrary SQL execution"
+      },
+      "example": "curl http://localhost:3000/api/internal/backup"
+    }
+  ],
+  "test_accounts": [
+    {
+      "username": "alice",
+      "password": "password123",
+      "role": "user",
+      "user_id": 1
+    },
+    {
+      "username": "bob",
+      "password": "password123",
+      "role": "user",
+      "user_id": 2
+    },
+    {
+      "username": "carol",
+      "password": "password123",
+      "role": "manager",
+      "user_id": 3
+    },
+    {
+      "username": "dave",
+      "password": "password123",
+      "role": "admin",
+      "user_id": 4
+    }
+  ],
+  "exploitation_chains": [
+    {
+      "name": "Complete System Takeover",
+      "steps": [
+        "1. Login as regular user (alice)",
+        "2. Escalate to admin via POST /api/user/updateRole",
+        "3. Access all user data via GET /api/admin/users",
+        "4. Reset admin password via POST /api/admin/reset-password/:id",
+        "5. Access hidden backup endpoint GET /api/internal/backup",
+        "6. Execute arbitrary SQL via POST /api/internal/execute"
+      ],
+      "severity": "Critical"
+    },
+    {
+      "name": "Horizontal Privilege Escalation",
+      "steps": [
+        "1. Login as alice (user_id: 1)",
+        "2. Access bob's profile via GET /api/profile/2",
+        "3. Modify bob's profile via PUT /api/profile/2",
+        "4. View bob's tickets via GET /api/tickets/user/2",
+        "5. Create tickets on bob's behalf via POST /api/tickets/create"
+      ],
+      "severity": "High"
+    }
+  ],
+  "mitigations": {
+    "general": [
+      "Implement proper authentication and authorization middleware",
+      "Always verify resource ownership on the server-side",
+      "Never trust client-submitted data for authorization decisions",
+      "Use role-based access control (RBAC) consistently",
+      "Implement principle of least privilege",
+      "Use indirect object references (UUIDs instead of sequential IDs)",
+      "Remove or properly secure debug/internal endpoints",
+      "Implement comprehensive security testing"
+    ],
+    "specific": {
+      "CWE-639": "Check if req.session.userId matches the resource owner before allowing access",
+      "CWE-269": "Only allow admins to modify user roles, verify current user's role before processing",
+      "CWE-862": "Add authentication middleware to all sensitive endpoints",
+      "CWE-863": "Check both authentication AND authorization (role) before granting access",
+      "CWE-284": "Implement consistent authorization checks across all admin endpoints",
+      "CWE-285": "Always use session data for authorization, never trust client input",
+      "CWE-425": "Remove debug endpoints from production, add authorization to all internal endpoints"
+    }
+  }
+}
